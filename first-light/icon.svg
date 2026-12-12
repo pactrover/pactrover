@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">First Light — M</title>
+  <desc id="desc">An ivory letter M forms two peaks under an apricot sunrise. Three glints of light sit on the water below.</desc>
+  <rect id="sky" width="512" height="512" fill="#092F3B"/>
+  <g id="stars" fill="#78E1C1">
+    <path d="M125 83 Q128 105 145 108 Q128 111 125 133 Q122 111 105 108 Q122 105 125 83Z"/>
+    <path d="M383 95 Q385 110 398 112 Q385 114 383 129 Q381 114 368 112 Q381 110 383 95Z"/>
+  </g>
+  <g id="dawn">
+    <circle cx="256" cy="171" r="100" fill="#FFB252"/>
+    <path d="M158 151 H354 A100 100 0 0 1 158 151Z" fill="#FF7654"/>
+    <path d="M169 122 A100 100 0 0 1 343 122Z" fill="#FFDC84"/>
+  </g>
+  <g id="summits">
+    <path id="letter-m" fill="#FFF2CF" stroke="#092F3B" stroke-width="18" stroke-linejoin="round" paint-order="stroke" d="M94 361 L130 151 H165 L256 244 L347 151 H382 L418 361 H344 L329 260 L256 335 L183 260 L168 361Z"/>
+    <path id="shaded-slopes" fill="#66D9B6" d="M94 361 L130 151 L149 216 L168 361Z M329 260 L363 220 L418 361 H344Z"/>
+    <path id="east-face" fill="#219691" d="M94 361 L149 216 L168 361Z M344 361 L363 220 L418 361Z"/>
+  </g>
+  <g id="reflection" fill="none" stroke-linecap="round">
+    <path stroke="#FF7654" stroke-width="15" d="M215 365 H297"/>
+    <path stroke="#FFB252" stroke-width="13" d="M189 396 H264 M298 396 H323"/>
+    <path stroke="#FFDC84" stroke-width="11" d="M236 425 H281"/>
+  </g>
+</svg>
