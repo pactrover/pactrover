@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Query Pairs · Pactrover</title>
+<style>
+:root {color-scheme:light; --ink:#153737; --muted:#415f5e; --pine:#006454; --line:#cbd9d1; --mint:#e1f4eb; --peach:#ffdbaf; --white:#fffefa}
+* {box-sizing:border-box}
+body {margin:0; color:var(--ink); background:#f4f4ec; font:16px/1.5 system-ui,sans-serif}
+main {max-width:1060px; margin:auto; padding:24px clamp(14px,4vw,48px) 42px}
+header,.row,.brand {display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:space-between}
+header {border-bottom:1px solid var(--line); padding-bottom:16px}
+.brand {font-weight:750; font-size:17px; letter-spacing:-.4px}
+.mark {width:32px; height:32px; position:relative; border-radius:9px; background:var(--ink)}
+.mark:before,.mark:after {content:'';position:absolute; width:12px; height:12px; border:2px solid #fff; border-radius:50%; top:5px;left:5px}
+.mark:after {top:11px; left:11px; border-color:var(--peach)}
+.local,.tag,.step,.key {font:700 12px/1.4 ui-monospace,monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--pine)}
+.local {display:flex;align-items:center;gap:7px}
+.local:before {content:'';border-radius:50%;width:9px;height:9px;background:var(--pine)}
+h1 {font:normal clamp(40px,6.5vw,68px)/1.07 Georgia,serif; letter-spacing:-.04em; margin:26px 0 10px}
+h2 {font-size:21px; line-height:1.28; letter-spacing:-.5px; margin:0}
+.step {display:inline-block; padding:4px 7px; background:var(--mint); border-radius:5px; vertical-align:3px; margin-right:10px}
+p {margin:9px 0; color:var(--muted)}
+.lead {font-size:17px; max-width:74ch}
+.actions {justify-content:start; margin:17px 0 22px}
+section {border:1px solid var(--line); border-radius:18px; margin:16px 0; padding:clamp(16px,3vw,26px); background:var(--white)}
+button,input,textarea {font:inherit; color:inherit; max-width:100%; min-width:0}
+button,input[type=file]::file-selector-button {color:#fff; background:var(--pine); border:none; font-weight:650; border-radius:9px; padding:11px 16px; cursor:pointer}
+button.alt,input[type=file]::file-selector-button {font:inherit; font-weight:600; color:var(--ink); background:#f2f6f1; box-shadow:inset 0 0 0 1px #b5c8bf}
+button:hover,input[type=file]::file-selector-button:hover {filter:brightness(.93)}
+button:disabled {opacity:.55;cursor:default}
+:focus-visible {outline:3px solid #b55219; outline-offset:3px}
+input:not([type=checkbox],[type=file]), textarea {padding:9px 11px; border:1px solid #90aba1; border-radius:7px; background:#fff}
+input[type=file] {display:block; width:100%; margin-top:10px; font-size:14px}
+input[type=file]::file-selector-button {margin-right:9px}
+input[type=checkbox] {width:19px;height:19px; flex-shrink:0; margin:2px 0; accent-color:var(--pine);cursor:pointer}
+.controls {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:16px 0}
+.slot {display:block; min-width:0; padding:16px; background:#f4f6f1; border-radius:10px; font-weight:650}
+.slot span {display:block; font-size:14px; color:var(--muted); font-weight:500; font-variant-numeric:tabular-nums}
+.date {display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:16px; font-weight:600}
+.confirm {display:flex; align-items:start; gap:10px; cursor:pointer; font-size:15px; margin:15px 0}
+.small,summary,footer {font-size:14px;color:var(--muted)}
+summary {cursor:pointer; font-weight:650; color:var(--pine)}
+code {overflow-wrap:anywhere; color:var(--ink)}
+#err:not(:empty),.caution {padding:10px 14px; background:#fff0dd; color:#713c12; border-radius:8px; margin-top:12px}
+#demoNote {background:var(--peach); padding:7px 12px; border-radius:8px; font-weight:650; font-size:14px; color:#5f3614}
+.bar {margin:16px 0 12px}
+#filter {width:min(100%,342px)}
+#count {font-weight:650; color:var(--pine)}
+#list {max-height:335px; overflow:auto; border:1px solid var(--line); border-radius:10px}
+.choice {display:grid; grid-template-columns:20px 36px minmax(0,1fr) auto; gap:10px; align-items:center; padding:12px; cursor:pointer; font-size:15px; border-bottom:1px solid var(--line)}
+.choice:last-child {border-bottom:none}
+.choice:has(:checked) {background:var(--mint)}
+.choice:hover {background:#f8eedc}
+.choice bdi {overflow-wrap:anywhere; white-space:pre-wrap}
+.numbers {font-size:13px; font-variant-numeric:tabular-nums; color:var(--muted); text-align:right}
+#brief {background:var(--ink);color:#fffef4; border:0}
+#brief p {color:#c6ddd4}
+#brief .step {background:var(--peach);color:var(--ink)}
+#brief button {color:var(--ink); background:var(--peach)}
+textarea,#paper {display:block; width:100%; font:14px/1.55 ui-monospace,monospace; color:var(--ink); margin:14px 0; resize:vertical; white-space:pre-wrap; overflow-wrap:anywhere}
+#paper,[hidden] {display:none!important}
+@media (max-width:660px) {
+  .controls {grid-template-columns:1fr}
+  .numbers {grid-column:3/4;text-align:left}
+  .choice {grid-template-columns:20px 32px minmax(0,1fr);gap:4px 8px}
+  .local,.tag {font-size:11px}
+  .brand {font-size:16px;gap:7px}
+  h2 {font-size:19px}
+}
+@media print {
+  body {background:white}
+  main {display:none}
+  #paper {display:block!important; font-size:10pt}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><i class="mark" aria-hidden="true"></i>Pactrover / Query Pairs</div><span class="local">Offline tool</span></header>
+<h1>Keep the searches private.</h1>
+<p class="lead">Match two Search Console exports for one page. Pick up to ten queries and share their numbers under labels like <strong>Q01</strong>, not the words people typed.</p>
+<noscript>This local file needs JavaScript to read your two CSV files.</noscript>
+<div class="row actions"><button id="demo">Try a fictional example</button><button id="clear" class="alt">Clear all</button></div>
+<div id="demoNote" role="status" hidden>Fictional data · Clear all to use your own files.</div>
+<section aria-labelledby="loadTitle" id="load">
+<h2 id="loadTitle"><span class="step">01</span>Match two 28-day periods</h2>
+<p>Use two separate Queries CSVs, not the combined comparison. Choose a finished day with final data. Check both date ranges against the reports.</p>
+<details><summary>Which files work?</summary>
+<p class="small">Filter Search results to one exact page. Keep all other filters identical. Export each period separately and extract the Queries CSV from each download. Use only data you’re authorized to handle.</p>
+<p class="small">UTF-8, comma-separated, up to 1,000 data rows and 2 MiB per file. One row per query. English header and example:</p>
+<code>Top queries,Clicks,Impressions,CTR,Position<br>trail map,14,350,4%,5.2</code>
+<p class="small">Use a dot for decimals, whole counts without separators and a percent sign for CTR. Other languages, spreadsheets, multi-line fields and comparison tables aren’t supported.</p>
+</details>
+<label class="date">Last day of the later period <input type="date" id="end" min="2000-03-01" autocomplete="off"></label>
+<div class="controls">
+<label class="slot">A · Earlier <span id="rangeA">28 days</span><input type="file" accept=".csv,text/csv" id="a" autocomplete="off"></label>
+<label class="slot">B · Later <span id="rangeB">28 days</span><input type="file" accept=".csv,text/csv" id="b" autocomplete="off"></label>
+</div>
+<label class="confirm"><input type="checkbox" autocomplete="off" id="same">I checked the dates, property, page, country, device, search type and other filters. Only the dates differ.</label>
+<button id="match">Match queries</button>
+<div id="err" role="alert"></div>
+</section>
+<section id="choose" aria-labelledby="pickTitle" hidden>
+<div class="row"><h2 id="pickTitle" tabindex="-1"><span class="step">02</span>Choose your rows</h2><span class="tag">Private key · keep here</span></div>
+<p id="summary"></p>
+<p class="small">Clicks / impressions for A → B. A dash means the row is absent, ? means unknown and 0* needs a check. Save your final label key privately. Labels follow selection order and can change when you edit the selection.</p>
+<div class="row bar"><input type="search" id="filter" aria-label="Filter private queries" placeholder="Filter private queries" autocomplete="off" spellcheck="false" autocapitalize="none"><span id="count" role="status"></span></div>
+<div id="list"></div><p id="none" hidden>No matching rows. Clear the filter to see all queries.</p>
+<label class="confirm caution" id="zeroLine" hidden><input type="checkbox" autocomplete="off" id="zeros">I checked every selected zero click count against the report. They’re measured zeros, not unavailable values. Leave unchecked to mark them unknown.</label>
+</section>
+<section id="brief" aria-labelledby="briefTitle" hidden>
+<div class="row"><h2 id="briefTitle"><span class="step">03</span>Review the brief</h2><button id="select">Select brief</button></div>
+<p>Copy only this box. Add the page goal and filters privately. Leave out sensitive rows, URLs and identifying details. Exact numbers and dates can still be sensitive.</p>
+<textarea id="output" aria-label="Redacted plain text" readonly spellcheck="false" autocomplete="off" rows="11"></textarea>
+<p class="small" id="copyHint">Nothing is sent. The query key and filenames are not included.</p>
+</section>
+<footer>This file works offline. It doesn’t upload your data, save it to disk or place an order. Use a trusted browser without extensions that can read the page. Clear all when you’re done.</footer>
+</main>
+<pre id="paper"></pre>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+let generation = 0;
+let pairs = [], chosen = [];
+let demo = false;
+const label = i => 'Q' + String(i + 1).padStart(2, '0');
+const iso = ms => new Date(ms).toISOString().slice(0, 10);
+function periods() {
+  const end = el('end');
+  const parts = new Intl.DateTimeFormat('en-US', {timeZone:'America/Los_Angeles', year:'numeric', month:'numeric', day:'numeric'}).formatToParts(new Date());
+  const {year, month, day} = Object.fromEntries(parts.map(p => [p.type, Number(p.value)]));
+  end.max = iso(Date.UTC(year, month - 1, day - 1));
+  if (!end.value || !end.validity.valid) return null;
+  const ago = n => iso(end.valueAsNumber - n * 86400000);
+  return [ago(55) + ' to ' + ago(28), ago(27) + ' to ' + ago(0)];
+}
+function discard() {
+  ++generation;
+  pairs = []; chosen = [];
+  el('list').replaceChildren();
+  el('output').value = el('filter').value = '';
+  el('summary').textContent = el('paper').textContent = el('err').textContent = '';
+  el('none').hidden = el('choose').hidden = el('brief').hidden = true;
+  el('count').textContent = '';
+  el('zeros').checked = false;
+  el('match').disabled = false;
+}
+function inputsChanged() {
+  discard();
+  el('same').checked = false;
+  const dates = periods();
+  el('rangeA').textContent = dates?.[0] ?? '28 days';
+  el('rangeB').textContent = dates?.[1] ?? '28 days';
+}
+function reset() {
+  demo = false;
+  el('a').value = el('b').value = el('end').value = '';
+  el('load').hidden = el('demo').disabled = false;
+  el('demoNote').hidden = true;
+  inputsChanged();
+}
+// CSV subset: quoted commas and doubled quotes, no line breaks inside a field.
+function cells(line) {
+  const out = [];
+  let i = 0;
+  while (true) {
+    let part = '';
+    if (line[i] === '"') {
+      i++;
+      for (;;) {
+        if (i >= line.length) return [];
+        if (line[i++] !== '"') { part += line[i-1]; continue; }
+        if (line[i] !== '"') break;
+        i++; part += '"';
+      }
+    } else {
+      const start = i;
+      while (i < line.length && line[i] !== ',' && line[i] !== '"') i++;
+      part = line.slice(start, i);
+    }
+    out.push(part);
+    if (i === line.length) return out;
+    if (line[i++] !== ',' || out.length >= 5) return [];
+  }
+}
+function parse(text, side) {
+  const lines = text.replace(/^\uFEFF/, '').split(/\r\n|\n|\r/);
+  while (lines.length && !lines.at(-1)) lines.pop();
+  const [q,c,n,t,p] = cells(lines.shift() ?? '').map(s => s.trim().toLowerCase());
+  if (!['top queries','query','queries'].includes(q) || c !== 'clicks' || n !== 'impressions' || t !== 'ctr' || !['position','average position'].includes(p)) {
+    throw Error(side + ': expected the five-column Queries header. Check “Which files work?”');
+  }
+  if (!lines.length || lines.length > 1000) throw Error(side + ': expected 1–1,000 data rows.');
+  const map = new Map();
+  lines.forEach((line,i) => {
+    const bad = message => { throw Error(`${side}, line ${i+2}: ${message}`); };
+    const fields = cells(line);
+    if (fields.length !== 5) bad('expected five CSV fields.');
+    const [query, clicks, impressions, ctr, position] = fields;
+    if (!query.trim() || /[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(query)) bad('empty query or unsupported control character.');
+    if (map.has(query)) bad('duplicate query. Use one row per query.');
+    if (![clicks,impressions].every(s => /^(0|[1-9]\d{0,14})$/.test(s))) bad('use plain whole counts.');
+    if (!/^(0|[1-9]\d{0,2})(\.\d{1,6})?%$/.test(ctr) || parseFloat(ctr) > 100) bad('expected a CTR between 0% and 100%.');
+    if (!/^(0|[1-9]\d{0,6})(\.\d{1,6})?$/.test(position) || (+position > 0 && +position < 1)) bad('expected an average position of at least 1 or a zero placeholder.');
+    if (+clicks > +impressions) bad('more clicks than impressions. Check the columns.');
+    if (!+clicks && parseFloat(ctr)) bad('positive CTR with zero clicks. Check the export.');
+    const precision = ctr.includes('.') ? ctr.split('.')[1].length - 1 : 0;
+    const rate = +impressions ? 100 * +clicks / +impressions : 0;
+    if (Math.abs(rate - parseFloat(ctr)) > 0.5 * 10 ** -precision + 1e-10) bad('CTR disagrees with counts at the given precision. Check the export.');
+    map.set(query, {clicks, impressions, ctr, position});
+  });
+  return map;
+}
+async function read(file, side) {
+  if (!file || file.size > 2 * 1024 * 1024) throw Error(side + ': select a CSV no larger than 2 MiB.');
+  let text;
+  try { text = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()); }
+  catch { throw Error(side + ': cannot read a UTF-8 file.'); }
+  return parse(text, side);
+}
+async function match() {
+  discard();
+  const id = generation;
+  el('match').disabled = true;
+  try {
+    if (!periods()) throw Error('Choose a valid last day before today (Pacific time).');
+    if (!el('same').checked) throw Error('Check the periods and filters before matching.');
+    const [a,b] = await Promise.all([read(el('a').files[0],'A'), read(el('b').files[0],'B')]);
+    if (id === generation) show(a,b);
+  } catch (error) {
+    if (id === generation) el('err').textContent = error.message;
+  } finally {
+    if (id === generation) el('match').disabled = false;
+  }
+}
+function show(a,b) {
+  const union = new Set([...a.keys(), ...b.keys()]);
+  const both = a.size + b.size - union.size;
+  el('summary').textContent = `${both} in both files · ${a.size-both} only in A · ${b.size-both} only in B. Exact text matches only.`;
+  const tiny = row => !row ? '—' : !+row.impressions ? '?' : `${+row.clicks ? row.clicks : '0*'} / ${row.impressions}`;
+  const fragment = document.createDocumentFragment();
+  for (const query of union) {
+    const line = document.createElement('label'); line.className = 'choice';
+    const check = document.createElement('input'); check.type = 'checkbox'; check.autocomplete = 'off';
+    const code = document.createElement('span'); code.className = 'key';
+    const word = document.createElement('bdi'); word.textContent = query;
+    const numbers = document.createElement('span'); numbers.className = 'numbers';
+    const rows = [a.get(query), b.get(query)];
+    numbers.textContent = rows.map(tiny).join(' → ');
+    const item = {query, rows, line, check, code};
+    pairs.push(item);
+    check.addEventListener('change', () => {
+      if (check.checked && chosen.length < 10) chosen.push(item);
+      else { check.checked = false; chosen = chosen.filter(p => p !== item); }
+      el('zeros').checked = false;
+      update();
+    });
+    line.append(check,code,word,numbers); fragment.append(line);
+  }
+  el('list').append(fragment);
+  el('choose').hidden = false;
+  update();
+  el('pickTitle').focus();
+}
+// The only user-supplied values that reach the brief are ISO dates and validated metrics.
+function metrics(row) {
+  if (!row) return 'unknown (row absent)';
+  if (!+row.impressions) return 'unknown (no positive impressions)';
+  const {clicks, impressions, ctr, position} = row;
+  const hideZero = !+clicks && !el('zeros').checked;
+  const unclearRate = hideZero || (+clicks > 0 && parseFloat(ctr) === 0);
+  return [hideZero ? '?' : clicks, impressions, unclearRate ? '?' : ctr, +position ? position : '?'].join(' / ');
+}
+function update() {
+  for (const item of pairs) {
+    const i = chosen.indexOf(item);
+    item.code.textContent = i < 0 ? '' : label(i);
+    item.check.disabled = i < 0 && chosen.length >= 10;
+  }
+  el('count').textContent = `${chosen.length} / 10 selected` + (chosen.length === 10 ? ' · uncheck to swap' : '');
+  el('zeroLine').hidden = !chosen.some(item => item.rows.some(r => r && +r.impressions && !+r.clicks));
+  el('brief').hidden = !chosen.length;
+  el('copyHint').textContent = 'Nothing is sent. The query key and filenames are not included.';
+  const [a,b] = periods();
+  const lines = [demo ? 'FICTIONAL EXAMPLE — not site data' : 'Search Console · selected queries only',
+    'Page: P01 | Goal: [add a non-sensitive goal]',
+    'Country: [fill in] | Device: [fill in] | Search type: [fill in]',
+    `A: ${a} | B: ${b}`, 'Clicks / impressions / CTR / average position', '? = unknown; an absent row is not a zero.', ''];
+  chosen.forEach(({rows},i) => lines.push(`${label(i)}  A: ${metrics(rows[0])}  |  B: ${metrics(rows[1])}`));
+  el('output').value = el('paper').textContent = chosen.length ? lines.join('\n') : '';
+}
+function example() {
+  reset(); demo = true;
+  el('end').value = '2024-11-30';
+  el('load').hidden = el('demo').disabled = true;
+  el('demoNote').hidden = false;
+  const head = 'Top queries,Clicks,Impressions,CTR,Position\n';
+  show(parse(head+'folding map,15,300,5%,4.1\ntrail map,0,56,0%,8.6\n"park, west",3,75,4%,6.1','A'),
+       parse(head+'trail map,2,40,5%,8.1\nfolding map,12,400,3%,4.2\nsunset walk,1,100,1%,12.5','B'));
+  pairs.forEach(p => p.check.click());
+}
+el('demo').onclick = example;
+el('clear').onclick = reset;
+el('match').onclick = match;
+for (const id of ['a','b','end']) el(id).oninput = inputsChanged;
+el('same').onchange = discard;
+el('zeros').onchange = update;
+el('filter').oninput = () => {
+  const q = el('filter').value.toLowerCase();
+  for (const p of pairs) p.line.hidden = !p.query.toLowerCase().includes(q);
+  el('none').hidden = pairs.some(p => !p.line.hidden);
+};
+el('select').onclick = () => {
+  el('output').focus(); el('output').select();
+  el('copyHint').textContent = 'Use Copy (Ctrl+C or ⌘C), then review the text before sending it privately.';
+};
+window.addEventListener('pagehide', reset);
+reset();
+</script>
+</body>
+</html>
