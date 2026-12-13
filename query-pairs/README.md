@@ -20,8 +20,11 @@ I’d look at **Q01** first. It received more impressions but fewer clicks. Befo
 
 1. In the [Search results performance report](https://support.google.com/webmasters/answer/7576553?hl=en), filter to **one exact page** and choose the Queries table. Use two consecutive 28-day periods with final data. Keep the property, country, device, search type and other filters the same. Export each period separately as CSV; take the Queries file from each download.
 2. Enter the last day of the later period. Check both calculated ranges against the reports. Pick the earlier file for **A**, the later one for **B**, and confirm the filters. The files alone don’t prove the filters or dates match.
-3. Choose **Match queries**. Pick rows using the private list. Filter text only narrows the view; it doesn’t deselect anything. Clear the filter to check all selections. Keep the final label key privately before clearing. Labels follow selection order, not a persistent ID.
-4. **Select brief** and copy only that text. Replace the placeholders with a non-sensitive page goal and filter descriptions. You can add a broad intent like “Q01: compare sizes” if safe. Never send the key, original files, private URLs or account access. Click **Clear all** when done.
+3. Choose **Match queries**. Pick rows using the private list. Filtering doesn’t remove rows from the brief.
+4. Choose **Review selected** to see just the included searches in Q-label order. Uncheck any you don’t want to share. **Back to list** restores your filter. Keep the final label key privately: removing a row renumbers the rest.
+5. **Select brief** and copy only that text. Replace the placeholders with a non-sensitive page goal and filter descriptions. You can add a broad intent like “Q01: compare sizes” if safe. Never send the key, original files, private URLs or account access. Click **Clear all** when done.
+
+**Try it without files:** In the fictional example, filter for `sunset`. You’ll see one search, but the brief still contains all four rows. While a filter hides any selected rows, you can’t confirm zeros or use **Select brief**. Choose **Review selected** or clear the filter to see what’s included. The preview and printout still include all selected rows, so check them before sharing.
 
 ### Why a question mark?
 

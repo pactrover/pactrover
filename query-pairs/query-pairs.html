@@ -46,7 +46,8 @@ summary {cursor:pointer; font-weight:650; color:var(--pine)}
 code {overflow-wrap:anywhere; color:var(--ink)}
 #err:not(:empty),.caution {padding:10px 14px; background:#fff0dd; color:#713c12; border-radius:8px; margin-top:12px}
 #demoNote {background:var(--peach); padding:7px 12px; border-radius:8px; font-weight:650; font-size:14px; color:#5f3614}
-.bar {margin:16px 0 12px}
+.bar {margin:16px 0 12px;justify-content:start}
+#hiddenRows {margin-bottom:12px}
 #filter {width:min(100%,342px)}
 #count {font-weight:650; color:var(--pine)}
 #list {max-height:335px; overflow:auto; border:1px solid var(--line); border-radius:10px}
@@ -107,7 +108,12 @@ textarea,#paper {display:block; width:100%; font:14px/1.55 ui-monospace,monospac
 <div class="row"><h2 id="pickTitle" tabindex="-1"><span class="step">02</span>Choose your rows</h2><span class="tag">Private key · keep here</span></div>
 <p id="summary"></p>
 <p class="small">Clicks / impressions for A → B. A dash means the row is absent, ? means unknown and 0* needs a check. Save your final label key privately. Labels follow selection order and can change when you edit the selection.</p>
-<div class="row bar"><input type="search" id="filter" aria-label="Filter private queries" placeholder="Filter private queries" autocomplete="off" spellcheck="false" autocapitalize="none"><span id="count" role="status"></span></div>
+<div class="row bar">
+<input type="search" id="filter" aria-label="Filter private queries" placeholder="Filter private queries" autocomplete="off" spellcheck="false" autocapitalize="none">
+<button id="review" class="alt" aria-controls="list" hidden>Review selected</button>
+<span id="count" role="status"></span>
+</div>
+<p id="hiddenRows" class="caution" role="status" hidden></p>
 <div id="list"></div><p id="none" hidden>No matching rows. Clear the filter to see all queries.</p>
 <label class="confirm caution" id="zeroLine" hidden><input type="checkbox" autocomplete="off" id="zeros">I checked every selected zero click count against the report. They’re measured zeros, not unavailable values. Leave unchecked to mark them unknown.</label>
 </section>
@@ -125,7 +131,7 @@ textarea,#paper {display:block; width:100%; font:14px/1.55 ui-monospace,monospac
 const el = id => document.getElementById(id);
 let generation = 0;
 let pairs = [], chosen = [];
-let demo = false;
+let demo = false, reviewing = false;
 const label = i => 'Q' + String(i + 1).padStart(2, '0');
 const iso = ms => new Date(ms).toISOString().slice(0, 10);
 function periods() {
@@ -140,12 +146,12 @@ function periods() {
 function discard() {
   ++generation;
   pairs = []; chosen = [];
-  el('list').replaceChildren();
   el('output').value = el('filter').value = '';
   el('summary').textContent = el('paper').textContent = el('err').textContent = '';
   el('none').hidden = el('choose').hidden = el('brief').hidden = true;
   el('count').textContent = '';
   el('zeros').checked = false;
+  setReview(false);
   el('match').disabled = false;
 }
 function inputsChanged() {
@@ -253,9 +259,16 @@ function show(a,b) {
     const item = {query, rows, line, check, code};
     pairs.push(item);
     check.addEventListener('change', () => {
+      const previousIndex = chosen.indexOf(item);
       if (check.checked && chosen.length < 10) chosen.push(item);
       else { check.checked = false; chosen = chosen.filter(p => p !== item); }
       el('zeros').checked = false;
+      if (reviewing) {
+        // Removing a row also removes the focused checkbox. Keep keyboard navigation local.
+        line.remove();
+        if (!chosen.length) setReview(false);
+        (chosen[previousIndex]?.check ?? chosen.at(-1)?.check ?? el('filter')).focus();
+      }
       update();
     });
     line.append(check,code,word,numbers); fragment.append(line);
@@ -274,6 +287,29 @@ function metrics(row) {
   const unclearRate = hideZero || (+clicks > 0 && parseFloat(ctr) === 0);
   return [hideZero ? '?' : clicks, impressions, unclearRate ? '?' : ctr, +position ? position : '?'].join(' / ');
 }
+function setReview(active) {
+  reviewing = active;
+  el('filter').hidden = active;
+  el('review').textContent = active ? 'Back to list' : 'Review selected';
+  // Use the same checkboxes in brief order, then restore the original import order.
+  el('list').replaceChildren(...(active ? chosen : pairs).map(p => p.line));
+  el('list').scrollTop = 0;
+  filterRows();
+}
+function filterRows() {
+  const q = reviewing ? '' : el('filter').value.toLowerCase();
+  const rows = reviewing ? chosen : pairs;
+  for (const p of rows) p.line.hidden = !p.query.toLowerCase().includes(q);
+  el('none').hidden = !rows.length || rows.some(p => !p.line.hidden);
+  el('review').hidden = !chosen.length;
+  const hidden = chosen.filter(p => p.line.hidden).length;
+  el('hiddenRows').hidden = !hidden;
+  el('hiddenRows').textContent = hidden ? `Selected rows hidden by this filter: ${hidden} of ${chosen.length}. The brief and printout include them. Choose Review selected or clear the filter to continue.` : '';
+  el('select').disabled = hidden > 0;
+  // Never prevent withdrawing an earlier confirmation.
+  el('zeros').disabled = hidden > 0 && !el('zeros').checked;
+  el('copyHint').textContent = hidden ? 'Review all selected rows above before copying.' : 'Nothing is sent. The query key and filenames are not included.';
+}
 function update() {
   for (const item of pairs) {
     const i = chosen.indexOf(item);
@@ -283,7 +319,7 @@ function update() {
   el('count').textContent = `${chosen.length} / 10 selected` + (chosen.length === 10 ? ' · uncheck to swap' : '');
   el('zeroLine').hidden = !chosen.some(item => item.rows.some(r => r && +r.impressions && !+r.clicks));
   el('brief').hidden = !chosen.length;
-  el('copyHint').textContent = 'Nothing is sent. The query key and filenames are not included.';
+  filterRows();
   const [a,b] = periods();
   const lines = [demo ? 'FICTIONAL EXAMPLE — not site data' : 'Search Console · selected queries only',
     'Page: P01 | Goal: [add a non-sensitive goal]',
@@ -308,11 +344,8 @@ el('match').onclick = match;
 for (const id of ['a','b','end']) el(id).oninput = inputsChanged;
 el('same').onchange = discard;
 el('zeros').onchange = update;
-el('filter').oninput = () => {
-  const q = el('filter').value.toLowerCase();
-  for (const p of pairs) p.line.hidden = !p.query.toLowerCase().includes(q);
-  el('none').hidden = pairs.some(p => !p.line.hidden);
-};
+el('filter').oninput = filterRows;
+el('review').onclick = () => setReview(!reviewing);
 el('select').onclick = () => {
   el('output').focus(); el('output').select();
   el('copyHint').textContent = 'Use Copy (Ctrl+C or ⌘C), then review the text before sending it privately.';
