@@ -103,6 +103,11 @@ textarea,#paper {display:block; width:100%; font:14px/1.55 ui-monospace,monospac
 <label class="confirm"><input type="checkbox" autocomplete="off" id="same">I checked the dates, property, page, country, device, search type and other filters. Only the dates differ.</label>
 <button id="match">Match queries</button>
 <div id="err" role="alert"></div>
+<div id="equal" class="caution" hidden>
+<strong id="equalTitle" tabindex="-1" aria-describedby="equalHint">A and B have the same queries and numbers.</strong>
+<p id="equalHint">Did you pick one export twice? Check the dates on the original reports. If you have two different periods with identical results, you can still compare them.</p>
+<div class="row"><button id="recheck" class="alt">Review files</button><button id="proceed">I verified both periods — continue</button></div>
+</div>
 </section>
 <section id="choose" aria-labelledby="pickTitle" hidden>
 <div class="row"><h2 id="pickTitle" tabindex="-1"><span class="step">02</span>Choose your rows</h2><span class="tag">Private key · keep here</span></div>
@@ -143,8 +148,14 @@ function periods() {
   const ago = n => iso(end.valueAsNumber - n * 86400000);
   return [ago(55) + ' to ' + ago(28), ago(27) + ' to ' + ago(0)];
 }
+function closeCheck() {
+  el('equal').hidden = true;
+  el('match').hidden = false;
+  el('proceed').onclick = null;
+}
 function discard() {
   ++generation;
+  closeCheck();
   pairs = []; chosen = [];
   el('output').value = el('filter').value = '';
   el('summary').textContent = el('paper').textContent = el('err').textContent = '';
@@ -227,6 +238,16 @@ async function read(file, side) {
   catch { throw Error(side + ': cannot read a UTF-8 file.'); }
   return parse(text, side);
 }
+// Compare the parsed exports, not their names, row order or decimal formatting.
+function sameTable(a, b) {
+  if (a.size !== b.size) return false;
+  for (const [query, x] of a) {
+    const y = b.get(query);
+    if (!y || x.clicks !== y.clicks || x.impressions !== y.impressions ||
+        parseFloat(x.ctr) !== parseFloat(y.ctr) || +x.position !== +y.position) return false;
+  }
+  return true;
+}
 async function match() {
   discard();
   const id = generation;
@@ -235,7 +256,18 @@ async function match() {
     if (!periods()) throw Error('Choose a valid last day before today (Pacific time).');
     if (!el('same').checked) throw Error('Check the periods and filters before matching.');
     const [a,b] = await Promise.all([read(el('a').files[0],'A'), read(el('b').files[0],'B')]);
-    if (id === generation) show(a,b);
+    if (id !== generation) return;
+    if (!sameTable(a,b)) return show(a,b);
+    // Keep this confirmation tied to the exact pair we just read.
+    el('match').hidden = true;
+    el('equal').hidden = false;
+    el('proceed').onclick = () => {
+      if (id !== generation) return;
+      closeCheck();
+      show(a,b);
+    };
+    el('equalTitle').focus();
+    el('equal').scrollIntoView({block:'nearest'});
   } catch (error) {
     if (id === generation) el('err').textContent = error.message;
   } finally {
@@ -341,6 +373,7 @@ function example() {
 el('demo').onclick = example;
 el('clear').onclick = reset;
 el('match').onclick = match;
+el('recheck').onclick = () => { inputsChanged(); el('a').focus(); };
 for (const id of ['a','b','end']) el(id).oninput = inputsChanged;
 el('same').onchange = discard;
 el('zeros').onchange = update;

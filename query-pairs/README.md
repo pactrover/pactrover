@@ -20,11 +20,19 @@ I’d look at **Q01** first. It received more impressions but fewer clicks. Befo
 
 1. In the [Search results performance report](https://support.google.com/webmasters/answer/7576553?hl=en), filter to **one exact page** and choose the Queries table. Use two consecutive 28-day periods with final data. Keep the property, country, device, search type and other filters the same. Export each period separately as CSV; take the Queries file from each download.
 2. Enter the last day of the later period. Check both calculated ranges against the reports. Pick the earlier file for **A**, the later one for **B**, and confirm the filters. The files alone don’t prove the filters or dates match.
-3. Choose **Match queries**. Pick rows using the private list. Filtering doesn’t remove rows from the brief.
+3. Choose **Match queries**. If A and B have the same queries and numbers, check the two exports before continuing. Pick rows using the private list. Filtering doesn’t remove rows from the brief.
 4. Choose **Review selected** to see just the included searches in Q-label order. Uncheck any you don’t want to share. **Back to list** restores your filter. Keep the final label key privately: removing a row renumbers the rest.
 5. **Select brief** and copy only that text. Replace the placeholders with a non-sensitive page goal and filter descriptions. You can add a broad intent like “Q01: compare sizes” if safe. Never send the key, original files, private URLs or account access. Click **Clear all** when done.
 
 **Try it without files:** In the fictional example, filter for `sunset`. You’ll see one search, but the brief still contains all four rows. While a filter hides any selected rows, you can’t confirm zeros or use **Select brief**. Choose **Review selected** or clear the filter to see what’s included. The preview and printout still include all selected rows, so check them before sharing.
+
+### Did I choose one export twice?
+
+Two files can both be named `Queries.csv`. Query Pairs checks the data instead. If every query and all four numbers match, it pauses before making a brief. Row order and formatting like `5%` versus `5.00%` don’t matter.
+
+Choose **Review files** to change a file and recheck the dates. If both periods really did produce identical tables, choose **I verified both periods — continue**. A difference in even one row skips this warning. The tool can’t detect reversed periods or verify which reports the files came from.
+
+**Try it with fictional data:** Save the [one-row example below](#file-format-and-privacy) as a CSV. Set the end date to November 30, 2024, pick the same file for A and B, check the box and choose **Match queries**. At the warning choose **Review files**. Make a second copy, change only `6.1` to `6.2`, and use that copy for B. Recheck the box, match and select the row. The brief now shows different positions for Q01 without including the search text.
 
 ### Why a question mark?
 
