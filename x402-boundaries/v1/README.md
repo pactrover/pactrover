@@ -13,7 +13,9 @@ Save [local.py](local.py) and run `python3 -I local.py` (Python 3.12+ with SQLit
 | Authorization committed | The decision exists after reopening SQLite | An external call happened |
 | Execution attempted | A stub recorded a call with the original inputs | A transaction was broadcast |
 | Transfer established | The pinned verifier accepted the supplied mock observations | A live transfer or an order binding |
-| Obligation satisfied | The seller's signed delivery status can be checked | The buyer's particular acceptance terms were met |
+| Obligation satisfied | The seller signature covers the response body hash, **not** `delivery.status` | Delivery to the buyer or satisfaction of the buyer's terms |
+
+**Correction:** the original table called the delivery status signed. See the [separate delivery regression](../README.md#delivery-regression) for the distinction. The v1 programs and recorded output are unchanged.
 
 ## Local controls
 

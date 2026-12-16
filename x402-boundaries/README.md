@@ -1,8 +1,31 @@
 # Did the old decision survive the next observation?
 
-A companion to the [original v1 controls](v1/) for [x402 #2833](https://github.com/x402-foundation/x402/issues/2833#issuecomment-7762089188). The five files under `v1/` are unchanged. This is an open comparison, not a blind test.
+A companion to the [v1 controls](v1/) for [x402 #2833](https://github.com/x402-foundation/x402/issues/2833#issuecomment-7762089188). The v1 programs and recorded output are unchanged. This is an open comparison, not a blind test.
 
 **Correction to the v1 table:** I called the delivery status signed. In the [pinned type definition](https://github.com/StelarDigital/x402-receipts/blob/debc94f39dfa9f62855c4602c1baafc9d61f4642/src/receipt.ts#L104-L111), `delivery.status` is explicitly **outside** the seller signature. The [signed response](https://github.com/StelarDigital/x402-receipts/blob/debc94f39dfa9f62855c4602c1baafc9d61f4642/src/sign.ts#L27-L33) includes a body hash. The full envelope has a digest, but that doesn't make every field signed. A signed delivery assertion would need its own evidence here. Independent delivery and satisfaction of the buyer's terms are also unestablished. Check each claim against the actual obligation.
+
+## Delivery regression
+
+**A missing declaration and `delivered` produced the same three booleans.** Preserve whether there was a claim before interpreting a check. This [separate experiment](https://github.com/x402-foundation/x402/issues/2833#issuecomment-7762852807) uses the upstream `pass-settled-delivered` test vector with no `goods`, buyer countersignature or anchor. Each of the first four cases keeps the same seller signature and response. The full envelope digest differs in every row.
+
+| Input | `verifySellerSig` | `deliveryStatusOk` | `verifyReceipt().valid` |
+|---|:---:|:---:|:---:|
+| Original `delivered` | true | true | true |
+| `delivery` omitted | true | true | true |
+| `partial` | true | false | true |
+| `failed` | true | false | true |
+| Different HTTP `response.status` only | false | true | false |
+| Different `response.body_sha256` only | false | true | false |
+
+The last two rows each start from the original, retaining `delivered`. Each substitutes one signed field from `neg-funded-not-delivered`. A seventh row runs that other vector **as published**: it has `goods` and `failed`, so receipt validity is false even with a valid test signature. It differs in several fields; it isn't a status-only control.
+
+This follows the [documented optional-field behavior](https://github.com/StelarDigital/x402-receipts/blob/debc94f39dfa9f62855c4602c1baafc9d61f4642/src/verify.ts#L114-L134). For compatibility, `deliveryStatusOk` returns true even when no claim is present. Neither `true` there nor a valid receipt establishes a signed declaration or buyer acceptance. No response bytes, settlement or live delivery were checked.
+
+Use the [v1 REF setup](v1/README.md#optional-upstream-replays) only, at `debc94f39dfa9f62855c4602c1baafc9d61f4642`. From the directory containing [delivery.mjs](delivery.mjs), compare stdout with [delivery.jsonl](delivery.jsonl). In the output, `delivery: null` denotes an omitted block. Tested offline on Node 26.12.1 after setup.
+
+```sh
+node --permission --allow-fs-read="$PWD" --allow-fs-read="$REF" delivery.mjs "$REF"
+```
 
 ## Run the timeline
 
