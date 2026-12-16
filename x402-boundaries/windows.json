@@ -1,0 +1,16 @@
+{
+  "policy": "original-inclusion/1",
+  "providers": ["east", "west"],
+  "original": "A",
+  "envelope": "b287e7addc8f0a06754a39f13a88fdd7e14b8b856a799288ba5ba0c7b526d991",
+  "windows": [
+    {"id":"w1", "parent":null, "row":"receipt.no-head",   "blockAt100":{"east":"A","west":"A"}},
+    {"id":"w2", "parent":"w1", "row":"receipt.zero",      "blockAt100":{"east":"A","west":"A"}},
+    {"id":"w3", "parent":"w2", "row":"receipt.one",       "blockAt100":{"east":"A","west":"A"}},
+    {"id":"w4", "parent":"w3", "row":"receipt.threshold", "blockAt100":{"east":"A","west":"A"}},
+    {"id":"w5a","parent":"w4", "row":"receipt.restored",  "blockAt100":{"east":"A","west":"A"}},
+    {"id":"w5b","parent":"w4", "row":"receipt.restored",  "blockAt100":{"east":"B","west":"B"}},
+    {"id":"w5c","parent":"w4", "row":"receipt.restored",  "blockAt100":{"east":"A","west":"B"}},
+    {"id":"w6", "parent":"w5c","row":"receipt.restored",  "blockAt100":{"east":"A","west":"A"}}
+  ]
+}
