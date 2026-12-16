@@ -1,0 +1,87 @@
+{
+  "order": "A",
+  "policies": {
+    "either/1": [
+      "seller",
+      "recipient"
+    ],
+    "recipient/1": [
+      "recipient"
+    ]
+  },
+  "spki": {
+    "seller": "MCowBQYDK2VwAyEAB/fz9W5tYcGvClVKivm6xXmULynJYcf1cAaUJfEssgk=",
+    "recipient": "MCowBQYDK2VwAyEA5WkPJZVaDaaF/O/YrsJ7EDnTdLrNjEEoPfcja2qtgXY="
+  },
+  "statements": {
+    "s": {
+      "message": [
+        "delivery-test/1",
+        "delivered",
+        "A",
+        "b287e7addc8f0a06754a39f13a88fdd7e14b8b856a799288ba5ba0c7b526d991"
+      ],
+      "signature": "suvtwQeUF3T3DBTSKBGyIX/E+AcGmYwxQY4eTZXmPMCSn+zvpu2oH1f7tIY+Zqcv6UZTXAXM/kjKpgc2WxQuCA=="
+    },
+    "r": {
+      "message": [
+        "delivery-test/1",
+        "received",
+        "A",
+        "b287e7addc8f0a06754a39f13a88fdd7e14b8b856a799288ba5ba0c7b526d991"
+      ],
+      "signature": "r/1z+7q3XAXGOek3D4V38qDqIgdtJ+5383OwDvW+oMHcqaSQcdQoB6h5AVWZ0OVWAl1c5iPutWktRR+MMpEDAw=="
+    },
+    "otherOrder": {
+      "message": [
+        "delivery-test/1",
+        "received",
+        "B",
+        "b287e7addc8f0a06754a39f13a88fdd7e14b8b856a799288ba5ba0c7b526d991"
+      ],
+      "signature": "eKy4npPuZFIncEL7lDpQFcFbDfZ9ciaAj/0FxZ/slyVvzmXRGa7FHZwv2ABxqQ/cAJWzU3iLk5mdUHre6KcvAg=="
+    },
+    "otherEnvelope": {
+      "message": [
+        "delivery-test/1",
+        "received",
+        "A",
+        "afb69f8ef588578e38f349bdc0428cf713738bf585e03eb7eb28a54ac508e63b"
+      ],
+      "signature": "oZYsrMCtG2jYX8QguPqjLzR+f0xvI2MDmrsFfPazkjZ5Gd0Mv80DEZjqUZ4k0TPSPEryKr8eiVlp+0uXJPF2AA=="
+    },
+    "sellerAsRecipient": {
+      "message": [
+        "delivery-test/1",
+        "received",
+        "A",
+        "b287e7addc8f0a06754a39f13a88fdd7e14b8b856a799288ba5ba0c7b526d991"
+      ],
+      "signature": "pfY74qpEU2PnV4vDiqtCn1KpT9HySoPedxJpMpl53b6jRLJQ1XG37TEceBqBlAS+2LhVDLfW3nUI8yM7xXALDQ=="
+    }
+  },
+  "trials": {
+    "seller-only": [
+      "s"
+    ],
+    "wrong-order": [
+      "s",
+      "otherOrder"
+    ],
+    "wrong-envelope": [
+      "s",
+      "otherEnvelope"
+    ],
+    "wrong-role": [
+      "s",
+      "sellerAsRecipient"
+    ],
+    "both": [
+      "s",
+      "r"
+    ],
+    "recipient-only": [
+      "r"
+    ]
+  }
+}
